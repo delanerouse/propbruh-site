@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Power Bar | Prop Bruh</title>
+<meta name="description" content="Every input in the Prop Bruh Power Bar indicator explained: signals, targets, stop to entry, daily lockout, contracts and the daily table." />
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512x512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0616;
+    --bg-panel: #17102a;
+    --bg-panel-2: #1f1635;
+    --line: #2d2148;
+    --text: #f0ecf7;
+    --text-dim: #9a8fb8;
+    --royal-purple: #4b2e83;
+    --royal-purple-light: #6b46c1;
+    --royal-purple-deep: #331c5c;
+    --old-gold: #cfb53b;
+    --old-gold-light: #e5cc5a;
+    --old-gold-deep: #a68f27;
+    --green: #2ecc71;
+    --red: #ff4f5e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(1px 1px at 60% 70%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1.5px 1.5px at 80% 20%, rgba(207,181,59,0.5), transparent),
+      radial-gradient(1px 1px at 35% 85%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(2px 2px at 90% 50%, rgba(107,70,193,0.4), transparent),
+      radial-gradient(1px 1px at 10% 60%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(ellipse at top, rgba(75,46,131,0.18), transparent 60%),
+      radial-gradient(ellipse at bottom, rgba(207,181,59,0.06), transparent 60%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  nav {
+    position: sticky;
+    top: 0;
+    backdrop-filter: blur(12px);
+    background: rgba(10,6,22,0.75);
+    border-bottom: 1px solid var(--line);
+    z-index: 100;
+  }
+  .nav-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 0;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 2px;
+    color: var(--old-gold);
+    text-decoration: none;
+  }
+  .logo span { color: var(--text); }
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--old-gold); }
+  .nav-links a.active { color: var(--old-gold); }
+
+  .cta-btn {
+    background: var(--old-gold);
+    color: var(--royal-purple-deep);
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: inline-block;
+  }
+  .cta-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(207,181,59,0.4);
+  }
+
+  /* Page hero */
+  .page-hero {
+    padding: 80px 0 60px;
+    text-align: center;
+  }
+  .page-hero-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--old-gold);
+    border: 1px solid var(--old-gold-deep);
+    background: rgba(75,46,131,0.25);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+  }
+  .page-hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: 1px;
+    margin-bottom: 18px;
+  }
+  .page-hero h1 .highlight {
+    color: var(--old-gold);
+  }
+  .page-hero p {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  /* Section headers */
+  section.block { padding: 60px 0; }
+  .section-header {
+    margin-bottom: 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .section-header-left .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--old-gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .section-header-left h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    line-height: 1.1;
+  }
+  .section-header-right {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Indicator grid */
+  .indicator-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  @media (max-width: 768px) {
+    .indicator-grid { grid-template-columns: 1fr; }
+  }
+
+  .indicator {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 32px 28px;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .indicator:hover {
+    transform: translateY(-4px);
+    border-color: var(--old-gold-deep);
+    box-shadow: 0 14px 40px rgba(75,46,131,0.4);
+  }
+  .indicator::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--old-gold), var(--royal-purple-light), transparent);
+  }
+  .indicator-placeholder {
+    background: linear-gradient(160deg, var(--bg-panel), rgba(75,46,131,0.15));
+    border-style: dashed;
+    opacity: 0.92;
+  }
+  .indicator-placeholder h3 {
+    color: var(--text-dim);
+  }
+  .indicator-placeholder:hover h3 {
+    color: var(--text);
+  }
+
+  .indicator-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+    gap: 12px;
+  }
+  .indicator h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    color: var(--text);
+    line-height: 1.2;
+    flex: 1;
+  }
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .badge-free {
+    background: rgba(46, 204, 113, 0.15);
+    color: var(--green);
+    border: 1px solid rgba(46, 204, 113, 0.4);
+  }
+  .badge-paid {
+    background: rgba(207, 181, 59, 0.15);
+    color: var(--old-gold);
+    border: 1px solid var(--old-gold-deep);
+  }
+
+  .indicator-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+  }
+  .indicator p {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+    flex-grow: 1;
+  }
+
+  .indicator-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-decoration: none;
+    transition: all 0.15s;
+    align-self: flex-start;
+  }
+  .indicator-cta-free {
+    background: transparent;
+    color: var(--green);
+    border: 1px solid rgba(46, 204, 113, 0.5);
+  }
+  .indicator-cta-free:hover {
+    background: rgba(46, 204, 113, 0.1);
+    border-color: var(--green);
+  }
+  .indicator-cta-paid {
+    background: var(--old-gold);
+    color: var(--royal-purple-deep);
+    border: 1px solid var(--old-gold);
+  }
+  .indicator-cta-paid:hover {
+    background: var(--old-gold-light);
+    box-shadow: 0 6px 20px rgba(207,181,59,0.4);
+  }
+
+  /* Info band */
+  .info-band {
+    margin: 60px 0;
+    padding: 36px;
+    background: linear-gradient(135deg, var(--bg-panel), var(--royal-purple-deep));
+    border: 1px solid var(--royal-purple);
+    border-radius: 14px;
+  }
+  .info-band h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+    color: var(--old-gold);
+    margin-bottom: 10px;
+  }
+  .info-band p {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    max-width: 760px;
+  }
+
+  /* CTA band */
+  .cta-band {
+    margin: 80px 0 40px;
+    padding: 50px 40px;
+    background: linear-gradient(135deg, rgba(75,46,131,0.4), rgba(207,181,59,0.12));
+    border: 1px solid var(--old-gold-deep);
+    border-radius: 16px;
+    text-align: center;
+  }
+  .cta-band h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    margin-bottom: 12px;
+  }
+  .cta-band p {
+    color: var(--text-dim);
+    margin-bottom: 24px;
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 40px 0;
+    margin-top: 40px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+  footer .disclaimer {
+    max-width: 700px;
+    margin: 16px auto 0;
+    font-size: 0.8rem;
+    color: #6b6088;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .page-hero { padding: 50px 0 40px; }
+    .cta-band { padding: 36px 24px; }
+    .info-band { padding: 28px; }
+  }
+
+  /* Power Bar guide */
+  .guide-wrap { max-width: 860px; margin: 0 auto; }
+  .guide-intro { color: var(--text-dim); font-size: 1rem; margin-bottom: 28px; }
+  .group-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+  .group-nav a {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; letter-spacing: 1px;
+    color: var(--old-gold); text-decoration: none; padding: 8px 14px;
+    border: 1px solid var(--old-gold-deep); border-radius: 999px; background: rgba(75,46,131,0.25);
+    transition: background 0.15s;
+  }
+  .group-nav a:hover { background: rgba(207,181,59,0.15); }
+  .guide-section { padding: 44px 0 8px; scroll-margin-top: 80px; }
+  .guide-section h2 {
+    font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.8rem, 4vw, 2.6rem);
+    line-height: 1.1; margin-bottom: 20px; color: var(--old-gold);
+  }
+  .guide-list { list-style: none; }
+  .guide-list li {
+    background: var(--bg-panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 22px; margin-bottom: 12px; color: var(--text-dim); font-size: 0.97rem;
+  }
+  .guide-list li strong { color: var(--text); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container nav-inner">
+    <a href="/" class="logo">PROP <span>BRUH</span></a>
+    <ul class="nav-links">
+      <li><a href="/#method">The Method</a></li>
+      <li><a href="/#mentorship">Mentorship</a></li>
+      <li><a href="/#courses">Courses</a></li>
+      <li><a href="/indicators" class="active">Indicators</a></li>
+      <li><a href="/about">About</a></li>
+    </ul>
+    <a href="https://calendly.com/dcheadshots/consult15" class="cta-btn" target="_blank">Book a Call</a>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <div class="container">
+    <span class="page-hero-tag">// PROPBRUH • POWER BAR • v4.4</span>
+    <h1>Power <span class="highlight">Bar</span></h1>
+    <p>Every input in the Power Bar indicator, what it does, and what the default is.</p>
+  </div>
+</section>
+
+<section class="block" style="padding-top: 0;">
+  <div class="container">
+    <div class="guide-wrap">
+      <p class="guide-intro">This guide covers every input in the public Power Bar v4.4, in the order they appear in the settings window. Where a setting lives is given as its group number and name. The signal rules themselves (20 SMA, slope, ATR length, body size, SMA distance, swing length) are locked so everyone sees the same signals. The table in this indicator is simulated from chart data, with no slippage and no commissions. Educational tool only, not financial advice.</p>
+      <div class="group-nav">
+        <a href="#group-1">Group 1, General</a>
+<a href="#group-2">Group 2, Power Bar</a>
+<a href="#group-3">Group 3, Visualization</a>
+<a href="#group-4">Group 4, Daily Table</a>
+      </div>
+      <section class="guide-section" id="group-1">
+<h2>Group 1, General</h2>
+<ul class="guide-list">
+<li><strong>Exchange time zone:</strong> The time zone used for the daily table and every time-based rule. The table resets at 6:00 PM in this zone, which is the futures session open. Leave it at America/New_York for MNQ and NQ.</li>
+<li><strong>Block new signals in the no-trade windows:</strong> Stops new Power Bar signals from printing inside the two no-trade windows below. Trades that are already open keep being followed. The window ends when the 6:00 PM session opens.</li>
+<li><strong>No-trade window 1:</strong> The first window with no new signals. Default is 4:00 PM to 6:00 PM Eastern.</li>
+<li><strong>No-trade window 2:</strong> A second window with no new signals. Default is 11:00 PM to 7:00 AM Eastern. Set both ends the same, or turn off Block new signals, to stop using it.</li>
+</ul>
+</section>
+<section class="guide-section" id="group-2">
+<h2>Group 2, Power Bar</h2>
+<ul class="guide-list">
+<li><strong>Trailing stop-loss:</strong> Turns on the stop-to-entry rule. Once the target chosen below is hit, the trade is scored as if your stop moved to entry. The indicator only draws and counts this move, so you still move the stop yourself on your platform. Needed for the Power pts column and the all-days rows.</li>
+<li><strong>Move stop to entry after:</strong> The target that moves the stop to entry. Choices are 1R, 1.5R, 2R and Auto, which is the same as 1R. Default is 2R. A trade that reverses before this target takes the full stop. A trade that hit it and comes back to entry ends at zero.</li>
+<li><strong>Entry at:</strong> Break of bar high/low places a pending order one tick past the signal bar high for longs, or low for shorts, and only fills if the next bar trades there. Beyond the close places it one tick past the signal bar close, which fills on almost every signal. Stops and targets are measured from whichever entry you pick.</li>
+<li><strong>Max stop (points, 0 = off):</strong> The largest stop distance allowed, in points from entry. Default is 60. If the Power Bar is wider than that, the stop is pulled in to the cap and the targets are measured from the capped stop. 0 turns the cap off.</li>
+<li><strong>TP1 (R multiple):</strong> The first target, as a multiple of your stop distance. Default is 1R.</li>
+<li><strong>TP2 (R multiple):</strong> The second target. Default is 1.5R. The 1.5R line can be hidden in group 3 without changing how it works.</li>
+<li><strong>TP3 (R multiple):</strong> The third target. Default is 2R.</li>
+<li><strong>Add TP4:</strong> Adds a fourth target for trades that keep trending. Its line and tag only appear once TP1 has been hit. A trade that reaches TP3 stays live as a runner, and it scores TP4 if TP4 is hit first. If price comes back to entry first, it keeps its TP3 result (with the trailing stop on). With TP4 off, the trade ends at TP3.</li>
+<li><strong>TP4 (R multiple):</strong> The distance of the fourth target. Default is 3R.</li>
+<li><strong>Extra R levels after TP4 (display only):</strong> Once TP4 is hit, the chart keeps drawing the next R levels (4R, 5R, 6R and so on) one at a time, each appearing after price reaches the one before it. They are on the chart only. The daily table and your contracts still end the trade at TP4. Needs Add TP4 on.</li>
+<li><strong>Highest extra level (R):</strong> How far up the extra R levels go. Default is 10. Lower it to keep the chart clean.</li>
+<li><strong>Step between extra levels (R):</strong> The spacing between the extra R levels. Default is 1R.</li>
+<li><strong>Daily lockout:</strong> After this many full stop-outs, no new signals are taken until the next reset. A full stop-out is a loss at the original stop, including a trade that reached a target before the trigger and then reversed. A trade stopped at entry after the trigger target does not count. Default is 1. 0 turns the lockout off.</li>
+<li><strong>Lockout also resets at:</strong> A second reset time on top of the 6:00 PM reset, so overnight losses do not block the New York open. Choices are Off, 8:30 AM and 9:30 AM. Default is 9:30 AM. Each session gets its own count.</li>
+<li><strong>Close open trades at:</strong> At this Eastern time any trade still open is closed at that bar&#x27;s price and any waiting entry is cancelled, so nothing looks live into the close. No new signals start until the 6 PM reset. Choices are Off, 4:00 PM, 4:15 PM, 4:30 PM and 4:55 PM. Default is 4:15 PM. Futures halt at 5:00 PM Eastern.</li>
+<li><strong>Contracts out at 1R, 1.5R, 2R and 3R:</strong> Your scale-out plan, used for the dollar values and the Power pts column. Each number is how many contracts exit at that target. Default is 0, 0, 0 and 2, so both contracts exit at 3R. Total contracts is the four numbers added together.</li>
+</ul>
+</section>
+<section class="guide-section" id="group-3">
+<h2>Group 3, Visualization</h2>
+<ul class="guide-list">
+<li><strong>Clear levels when trade ends:</strong> Removes the entry, stop and target lines and labels once a trade hits its last target, is stopped out, or ends as a no trade (NT). The TP and SL markers and the Long or Short label stay.</li>
+<li><strong>Stop / TP levels shown for:</strong> Most recent only removes the stop and target lines of older trades when a new signal prints, though their SL and TP labels stay. All trades keeps every trade&#x27;s lines on the chart.</li>
+<li><strong>SMA:</strong> Shows or hides the 20 SMA, with a color picker beside it.</li>
+<li><strong>Long signals and Short signals:</strong> Turn long or short signals on or off. Hiding one side also stops that side from being taken in the table.</li>
+<li><strong>Take-profit levels:</strong> Shows the dashed target lines and their tags.</li>
+<li><strong>Take-profit hit diamond:</strong> Draws a diamond on the bar where a target is reached. Off by default.</li>
+<li><strong>Show the 1.5R line and tag:</strong> Off hides only the 1.5R line and its tag. The target still works, so the stop still moves to entry if you picked 1.5R as the trigger, and the other targets are not affected.</li>
+<li><strong>Keep the original stop line:</strong> When the stop moves to entry, the original stop at the far end of the Power Bar stays on the chart as a line with its SL tag, so you can still see where the risk started.</li>
+<li><strong>Take-profit hit text:</strong> Prints the TP1, TP2 and TP3 text at the price where the target was hit. This is separate from the diamond.</li>
+<li><strong>TP level color:</strong> The color of the target lines and of winning rows in the table.</li>
+<li><strong>TP tag fill:</strong> The fill color of the target tags, with white text.</li>
+<li><strong>Stop-loss color:</strong> The color of the stop line, its tags and losing rows in the table.</li>
+<li><strong>TP hit marker color and Size:</strong> The color and size (Tiny, Small or Normal) of the target hit diamond.</li>
+<li><strong>Stop-loss levels:</strong> Shows the stop line and its SL tag.</li>
+<li><strong>Stop-loss hit X:</strong> Draws a red X on the bar where the stop is hit. Off by default.</li>
+<li><strong>Stop-loss hit text:</strong> Prints the small SL tag, or BE when the stop was at entry, under the stop hit.</li>
+<li><strong>Stop-loss line style:</strong> Solid, Dashed or Dotted for the stop line. Default is Dashed.</li>
+<li><strong>Fade take-profit level once it is hit:</strong> When a target is reached, its line and tag dim so you can see which targets are done and which are still open. When the last target is hit, the entry and stop dim as well, because the trade is over.</li>
+<li><strong>Level label offset:</strong> How many candles to the right of the signal bar the ENTRY, SL and target tags sit. The dashed lines run from the signal bar out to the tags. 10 keeps them clear of price action, and 5 is tighter.</li>
+<li><strong>Level tags:</strong> The master switch for the boxed tags beside the lines. Turn it off to keep the lines and markers without the boxes.</li>
+<li><strong>Price, Points and Dollars on level labels:</strong> Choose what the tags show. Price is the level, Points is the distance from entry in points, and Dollars adds the value of that distance for the contracts set in group 2 (MNQ is $2 per point, NQ is $20 per point). Dollars is off by default.</li>
+<li><strong>Target label name:</strong> R only shows just the R on each tag, like 1R, 2R and 3R. R value shows the name and how many R it is worth. TP name shows the plain TP1 to TP4 names with no R value. The order on the chart is the same either way.</li>
+<li><strong>Signal line and style:</strong> Draws a line across the signal bar. The style can be Solid, Dashed or Dotted.</li>
+<li><strong>Candle coloring:</strong> Colors the signal candles, with one color for longs and one for shorts.</li>
+<li><strong>Signal candle style:</strong> Fill turns the whole Power Bar candle, wick and border included, the long or short color. Outline colors only the border and wick, so another indicator&#x27;s candle fill, such as high-volume yellow, still shows through.</li>
+<li><strong>Why no signal labels:</strong> Prints a small grey tag on a candle that did not give a signal, naming the rule it failed with the numbers, for example body 24 under 29. Near misses shows only candles that failed exactly one rule. All bars shows every candle that failed anything, which is busy. The candle color picks the direction checked, green for long and red for short. Off by default.</li>
+</ul>
+</section>
+<section class="guide-section" id="group-4">
+<h2>Group 4, Daily Table</h2>
+<ul class="guide-list">
+<li><strong>Show daily trade table:</strong> Lists today&#x27;s Power Bar trades. The day resets at 6:00 PM Eastern, the futures session open. Each trade scores the furthest target it reached, or minus 1R if it stopped out before the first target.</li>
+<li><strong>Position:</strong> Where the table sits on the chart. Choices are Top Left, Top Right, Middle Left, Middle Right, Bottom Left and Bottom Right. Default is Bottom Left.</li>
+<li><strong>Max trades shown:</strong> The most trade rows the table will list. Default is 99.</li>
+<li><strong>Text size:</strong> Tiny, Small or Normal for the table text. Default is Small.</li>
+<li><strong>Full mode:</strong> Off shows only the trade rows and the Total row. On adds the stats rows: win and loss by target mode, average win and loss, break even, losing and winning runs, max drawdown and most trades open.</li>
+<li><strong>Show all-days totals rows:</strong> Adds rows at the bottom of the table with net points, net dollars, best day, worst day and winning days across every day loaded on the chart, using the contracts set in group 2. Needs the trailing stop on in group 2.</li>
+<li><strong>Show Power pts column:</strong> Power pts is what your contracts made or lost after the stop-to-entry rule and before commissions and fees. R pts and ATR pts are per 1 contract and ignore the stop move.</li>
+</ul>
+</section>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="cta-band">
+    <h2>Want Help Setting It Up?</h2>
+    <p>Book a free consult and I'll walk you through the settings on your own chart.</p>
+    <a href="https://calendly.com/dcheadshots/consult15" class="cta-btn" target="_blank">Book My Free Consult</a>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <a href="/" class="logo">PROP <span>BRUH</span></a>
+    <p style="margin-top: 12px;">© 2026 Prop Bruh. All rights reserved.</p>
+    <p class="disclaimer">
+      Futures trading involves substantial risk of loss and is not suitable for all investors. Past performance is not indicative of future results. Nothing on this site is financial advice. Educational content only. SphinxFib method credit to Sphinx Trading on YouTube. Market Structure method credit to Jimmy at Trading Decoded.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
